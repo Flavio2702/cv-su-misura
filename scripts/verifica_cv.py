@@ -1,10 +1,13 @@
 """Controlli euristici del CV: non certificano verità, fit o compatibilità ATS.
 
+Il file requisiti.csv è facoltativo: senza, si controlla un CV generale.
+
 Derivato dal verificatore del progetto locale; configurazione e validazione
 degli input generalizzate per la distribuzione pubblica.
 """
 import argparse
 import csv
+import ctypes
 import json
 import logging
 import re
@@ -13,17 +16,22 @@ import subprocess
 from pathlib import Path
 try:
     import pypdfium2 as pdfium
+    import pypdfium2.raw as pdfium_raw
     from pypdf import PdfReader
 except ImportError:
     raise SystemExit('Dipendenze PDF mancanti: python -m pip install -r requirements.txt')
 logging.getLogger('pypdf').setLevel(logging.CRITICAL)
 
 DEFAULT = {'max_pagine': 1, 'quota_alta': 0.35, 'obbligatori': [],
-           'titoli_esperienze': [], 'link_obbligatori': [],
+           'titoli_esperienze': [], 'link_obbligatori': [], 'sezioni': [],
+           'contatti_in_alto': [], 'quota_contatti': 0.15, 'max_mb': 2.5, 'un_solo_font': False,
            'vietati': ['[DA ', '[INSERIRE', 'filecite', '**', "Note d’uso", "Note d'uso"]}
 STATI = {'dimostrato', 'trasferibile', 'da_verificare', 'mismatch'}
 NUMERO = r'\d+(?:[.,]\d+)*%?'
 LIVELLI = r'\b(A1|A2|B1|B2|C1|C2|fluente|fluent|bilingue|bilingual|intermedio|intermediate)\b'
+# Almeno quattro caratteri isolati di fila, come «A d a C».
+LETTERE_SPAZIATE = re.compile(r'(?:(?<!\S)\w ){3,}\w(?!\S)')
+PESO_FONT = r'(?:Bold|Italic|Oblique|Regular|Medium|Light|Semibold|SemiBold|Black|Heavy|MT|PS)+$'
 
 
 def trova(termine, testo):
@@ -41,7 +49,13 @@ def configurazione(path=None):
         raise ValueError('max_pagine deve essere un intero tra 1 e 20')
     if type(config['quota_alta']) not in (int, float) or not 0 < config['quota_alta'] <= 1:
         raise ValueError('quota_alta deve essere compresa tra 0 (escluso) e 1')
-    for key in ('obbligatori', 'titoli_esperienze', 'link_obbligatori', 'vietati'):
+    if type(config['quota_contatti']) not in (int, float) or not 0 < config['quota_contatti'] <= 1:
+        raise ValueError('quota_contatti deve essere compresa tra 0 (escluso) e 1')
+    if type(config['max_mb']) not in (int, float) or not 0 < config['max_mb'] <= 100:
+        raise ValueError('max_mb deve essere compreso tra 0 (escluso) e 100')
+    if type(config['un_solo_font']) is not bool:
+        raise ValueError('un_solo_font deve essere true o false')
+    for key in ('obbligatori', 'titoli_esperienze', 'link_obbligatori', 'sezioni', 'contatti_in_alto', 'vietati'):
         if not isinstance(config[key], list) or any(not isinstance(x, str) or not x.strip() for x in config[key]):
             raise ValueError(f'{key}: serve una lista di testi non vuoti')
     return config
@@ -74,6 +88,36 @@ def leggi_requisiti(path):
     return rows
 
 
+def sezioni_in_ordine(testo, sezioni):
+    """I titoli configurati compaiono a inizio riga, nell'ordine indicato."""
+    posizione = 0
+    for titolo in sezioni:
+        trovato = re.compile(r'^\s*' + re.escape(titolo) + r'(?=\s|$)', re.M | re.I).search(testo, posizione)
+        if not trovato:
+            return False
+        posizione = trovato.end()
+    return True
+
+
+def famiglia_font(nome):
+    nome = re.split(r'[-,]', nome.split('+', 1)[-1])[0]
+    return re.sub(PESO_FONT, '', nome)
+
+
+def font_usati(textpage):
+    """Famiglie lette carattere per carattere: i font possono stare in oggetti annidati."""
+    famiglie = set()
+    for index in range(textpage.count_chars()):
+        nome, flags = ctypes.create_string_buffer(256), ctypes.c_int()
+        pdfium_raw.FPDFText_GetFontInfo(textpage, index, nome, 256, ctypes.byref(flags))
+        famiglie.add(famiglia_font(nome.value.decode('utf-8', 'ignore')))
+    return famiglie - {'', 'Symbol', 'ZapfDingbats'}
+
+
+def righe_spaziate(testo):
+    return [riga for riga in testo.splitlines() if LETTERE_SPAZIATE.search(riga)]
+
+
 def controlla_testo(testo, master, requisiti, config):
     errori, avvisi = [], []
     master = master.split("## Note d'uso")[0]
@@ -96,6 +140,11 @@ def controlla_testo(testo, master, requisiti, config):
         errori.append('Livello linguistico non documentato')
     if any(value.casefold() in testo.casefold() for value in config['vietati']):
         errori.append('Marcatore o testo vietato presente')
+    if not sezioni_in_ordine(testo, config['sezioni']):
+        errori.append('Sezioni mancanti o lette in ordine diverso dalla configurazione')
+    intestazione = testo[:int(len(testo) * config['quota_contatti'])].casefold()
+    if any(value.casefold() not in intestazione for value in config['contatti_in_alto']):
+        errori.append('Contatto non leggibile come testo nella parte iniziale')
     zona_alta = testo[:int(len(testo) * config['quota_alta'])]
     coperti = in_alto = must_dim = 0
     for index, row in enumerate(requisiti, 1):
@@ -136,12 +185,14 @@ def secondo_lettore(pdf, config):
     invalid = any(not trova(x, text) for x in config['obbligatori'])
     if positions and (min(positions) < 0 or positions != sorted(positions)):
         invalid = True
+    if not sezioni_in_ordine(text, config['sezioni']):
+        invalid = True
     return (['Secondo lettore: dati o ordine non coerenti'] if invalid else []), []
 
 
 def verifica(pdf, requisiti, master, config=None):
     config = configurazione(config)
-    rows = leggi_requisiti(requisiti)
+    rows = leggi_requisiti(requisiti) if requisiti else []
     master_text = Path(master).read_text(encoding='utf-8')
     if not master_text.strip():
         raise ValueError('Master vuoto')
@@ -149,13 +200,15 @@ def verifica(pdf, requisiti, master, config=None):
     if reader.is_encrypted or not reader.pages:
         raise ValueError('PDF vuoto o protetto')
     with pdfium.PdfDocument(str(pdf)) as document:
-        pages = []
+        pages, famiglie = [], set()
         for index in range(len(document)):
             page = document[index]
             try:
                 textpage = page.get_textpage()
                 try:
                     pages.append(textpage.get_text_range())
+                    if config['un_solo_font']:
+                        famiglie |= font_usati(textpage)
                 finally:
                     textpage.close()
             finally:
@@ -166,6 +219,15 @@ def verifica(pdf, requisiti, master, config=None):
     result = controlla_testo(text, master_text, rows, config)
     if len(reader.pages) > config['max_pagine']:
         result['errori'].append('Numero di pagine superiore al limite configurato')
+    if len(famiglie) > 1:
+        result['avvisi'].append('Più famiglie di font: ' + ', '.join(sorted(famiglie)))
+    # Terzo lettore: pypdf non ricompone le lettere spaziate, altri motori sì.
+    if any(righe_spaziate(page.extract_text() or '') for page in reader.pages):
+        result['avvisi'].append('Lettere spaziate in lettura con pypdf: alcuni ATS potrebbero spezzare le parole')
+    if Path(pdf).stat().st_size > config['max_mb'] * 1024 * 1024:
+        result['avvisi'].append('PDF oltre il peso configurato: alcuni ATS potrebbero non leggerlo')
+    if not requisiti:
+        result['avvisi'].append('Requisiti non forniti: copertura dell’annuncio non verificata')
     links = []
     for page in reader.pages:
         for annotation in page.get('/Annots') or []:
@@ -189,7 +251,7 @@ def verifica(pdf, requisiti, master, config=None):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('pdf')
-    parser.add_argument('requisiti')
+    parser.add_argument('requisiti', nargs='?')
     parser.add_argument('--master', required=True)
     parser.add_argument('--config')
     args = parser.parse_args()

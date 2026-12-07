@@ -21,7 +21,12 @@ dell'assistente dai controlli ripetibili e rende visibili i punti da confermare.
 - Mappa requisiti → prove, con stati dimostrato, trasferibile, da verificare e mismatch.
 - Profilo e preferenze locali, CV italiano/inglese, scorecard e tracker delle candidature.
 - Testo Markdown, PDF a una colonna e procedura Canva su una copia del proprio template.
-- Controlli su numeri, livelli linguistici, termini, pagine, link e ordine delle esperienze.
+- Controllo dello stile: formule generiche, date incoerenti, ritmo e chiusure di commento.
+- Controlli del PDF su numeri, livelli linguistici, termini, pagine, link, ordine di
+  sezioni ed esperienze, contatti, peso, font e lettere spaziate.
+- Regole di [scrittura](.agents/skills/cv-e-lavori/references/scrittura.md) e
+  [leggibilità per gli ATS](.agents/skills/cv-e-lavori/references/ats.md), con fonti e limiti.
+- Progetti personali facoltativi, citati solo se documentati e utili per l'annuncio.
 - Cover letter e preparazione colloqui su richiesta, senza invii automatici.
 
 Il portfolio mostra progettazione di procedure AI, configurazione riutilizzabile,
@@ -48,6 +53,12 @@ python -m unittest discover -s tests -v
 python scripts/prepara.py
 ```
 
+Per provare solo il controllo del testo, che non richiede dipendenze:
+
+```sh
+python scripts/verifica_testo.py demo/CV.md
+```
+
 `prepara.py` crea modelli vuoti in `private/` senza sovrascrivere quelli esistenti.
 Inserisci lì il tuo master, le prove e le preferenze: [guida operativa](docs/GUIDA.md).
 Apri il repository in Codex e richiama `$cv-e-lavori`, oppure `/cv-e-lavori` in
@@ -66,9 +77,11 @@ Accesso, costi e trattamento dati di AI e Canva dipendono dai servizi scelti.
 
 I test non usano credenziali o servizi a pagamento. I controlli sui fatti sono
 euristici: non rilevano ogni invenzione, scambio di numeri o cambio di significato.
-Non garantiscono il superamento degli ATS o il successo della candidatura.
+Il controllo del testo segnala scelte di stile e può dare falsi allarmi: non è un
+rilevatore di AI. Non garantiscono il superamento degli ATS o il successo della candidatura.
 Il controllo visivo resta necessario; il generatore base supporta testo latino,
-non OCR o impaginazioni DOCX. Canva e qualità AI non sono collaudati live.
+non OCR o impaginazioni DOCX. La procedura Canva
+è stata usata dal vivo solo nel progetto privato dell'autore; la qualità AI non è misurata.
 
 I dati reali restano in cartelle ignorate da Git. Questo evita commit accidentali
 in quei percorsi, **non impedisce l'invio ai servizi AI quando li usi**.
@@ -79,6 +92,6 @@ Non inserire documenti personali nelle issue. [Privacy e limiti](docs/PRIVACY.md
 - [Risultati effettivi dei test](docs/VERIFICHE.md) e [scenari assistiti](docs/SCENARI.md)
 - [Provenienza e fonti](docs/PROVENIENZA.md), [dipendenze](THIRD_PARTY_NOTICES.md)
 
-Sviluppato con assistenza AI (OpenAI Codex). [Apache License 2.0](LICENSE) per
+Sviluppato con assistenza AI (OpenAI Codex e Claude Code). [Apache License 2.0](LICENSE) per
 i contributi originali concedibili, copyright 2026 Flavio2702; [NOTICE](NOTICE).
 È un progetto dimostrativo, senza garanzie di titolarità assoluta o idoneità alla produzione.

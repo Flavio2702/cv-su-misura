@@ -1,10 +1,19 @@
 # Verifiche della distribuzione
 
-Date: 14–15 novembre 2026. Test su dati sintetici, senza credenziali personali o
+Date: 14–15 novembre e 7 dicembre 2026. Test su dati sintetici, senza credenziali personali o
 chiamate a pagamento. Le ricevute dettagliate locali e l'inventario privato non
 sono inclusi nel repository.
 
-## Ambiente e risultati locali
+## Aggiornamento del 7 dicembre 2026
+
+- Windows x64, Python 3.14.0, ambiente virtuale nuovo: 41 test superati, nessuno saltato.
+  I nuovi test usano frasi e PDF inventati: stile del testo, date, sezioni, contatti,
+  peso, font, lettere spaziate, CV senza requisiti e configurazioni precedenti.
+- Demo rigenerata: CV, PDF e anteprima invariati; aggiornati riepilogo e descrizione.
+- Manifest di 55 file e 10 modelli locali. Le sezioni seguenti descrivono la prima
+  pubblicazione, con i numeri di allora.
+
+## Ambiente e risultati locali, novembre 2026
 
 - Windows x64, Python 3.14.0; installazione in ambiente virtuale dedicato e seconda
   installazione pulita senza cache su copia dei soli 49 file pubblici: superate.
@@ -67,6 +76,7 @@ La presenza del workflow non è da sola prova di successo: controllare il run de
 
 Assenza di dipendenze e fallimenti del secondo lettore sono simulati; il rendering
 PDF principale è reale. Gli scenari AI/Canva sono [revisioni di procedura](SCENARI.md),
-non prove live. Non verificati: qualità delle risposte di modelli diversi, login,
-copia/modifica/export live Canva, comportamento di ATS o selezionatori reali.
+non prove live. Copia, modifica ed export Canva sono stati usati dal vivo solo nel
+progetto privato dell'autore, nel dicembre 2026: nessuna prova riproducibile qui.
+Non verificati: qualità delle risposte di modelli diversi, comportamento di ATS o selezionatori reali.
 Nessun supporto DOCX/OCR da collaudare: non era presente nel progetto sorgente.

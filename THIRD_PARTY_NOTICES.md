@@ -28,6 +28,11 @@ setup-python sono [MIT](https://github.com/actions/checkout/blob/main/LICENSE)
 e [MIT](https://github.com/actions/setup-python/blob/main/LICENSE); nel workflow
 sono fissati a revisioni upstream. Nessuna azione di terzi riceve dati personali.
 
+Le parole inglesi in `.agents/skills/cv-e-lavori/references/vocabolario-ai.txt` sono
+una selezione adattata da [Signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing),
+autori di Wikipedia, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+Quel file è distribuito con la stessa licenza; le voci italiane sono state aggiunte qui.
+
 Canva, Codex e Claude Code sono servizi/prodotti separati, con proprie condizioni.
 Nessun loro account, abbonamento, marchio grafico o template è incluso nella licenza
 del progetto. Gli esempi biografici e l'annuncio sono inventati per la demo.

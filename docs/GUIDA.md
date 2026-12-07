@@ -3,7 +3,7 @@
 ## Preparazione locale
 
 Installa le dipendenze come nel README e lancia `python scripts/prepara.py`.
-La cartella `private/` riceve master IT/EN, prove, aggiornamenti, scorecard,
+La cartella `private/` riceve master IT/EN, prove, progetti, aggiornamenti, scorecard,
 preferenze, tracker vuoto, configurazione dei controlli e configurazione Canva.
 I file già presenti vengono lasciati intatti. Salva gli originali in
 `private/originali/` e copia i fatti confermati nei master. Non compilare i modelli
@@ -13,6 +13,10 @@ La configurazione neutra non impone contatti, aziende o titoli. Per controllarli
 modifica `private/controlli.json`: `obbligatori` è una lista di stringhe letterali
 da trovare anche nel master; `titoli_esperienze` contiene i titoli originali in
 ordine cronologico inverso; `link_obbligatori` contiene URL esatti. Nessuna regex.
+`sezioni` elenca i titoli di sezione nell'ordine di lettura; `contatti_in_alto` i
+testi attesi nella prima parte del CV (`quota_contatti`, 0.15). `max_mb` vale 2.5;
+`un_solo_font` a `true` avvisa se il PDF usa più famiglie. I file creati con una
+versione precedente restano validi: aggiungi solo i campi che ti servono.
 `max_pagine` vale 1 e `quota_alta` 0.35. La configurazione non prova la verità dei dati.
 
 ## Dall'annuncio al CV
@@ -31,11 +35,15 @@ Salva ogni candidatura in `private/candidature/<nome-scelto>/`, con nomi nuovi
 per le revisioni. Da terminale, ad esempio:
 
 ```sh
+python scripts/verifica_testo.py private/candidature/esempio/CV.md
 python scripts/genera_cv.py private/candidature/esempio/CV.md private/candidature/esempio/CV-v1.pdf
 python scripts/verifica_pdf.py private/candidature/esempio/CV-v1.pdf private/candidature/esempio/controllo-v1
 python scripts/verifica_cv.py private/candidature/esempio/CV-v1.pdf private/candidature/esempio/requisiti.csv --master private/master-it.md --config private/controlli.json
 ```
 
+Aggiungi `--en` al controllo del testo per un CV inglese, `--lettera` per una lettera.
+Per un CV generale ometti `requisiti.csv`: la copertura dell'annuncio non è verificata.
+Gli avvisi non bloccano, ma vanno letti.
 Apri ogni PNG del controllo e confronta testo, date, contatti, titoli e metriche
 con il master. `esito.json` può contenere metadati del PDF reale: resta privato.
 Il secondo lettore `pdftotext` è opzionale e deve essere nel PATH; l'assenza è un

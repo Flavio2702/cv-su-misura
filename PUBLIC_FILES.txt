@@ -1,6 +1,10 @@
 .agents/skills/cv-e-lavori/SKILL.md
 .agents/skills/cv-e-lavori/references/adattamento.md
+.agents/skills/cv-e-lavori/references/ats.md
 .agents/skills/cv-e-lavori/references/canva.md
+.agents/skills/cv-e-lavori/references/parole-vietate.txt
+.agents/skills/cv-e-lavori/references/scrittura.md
+.agents/skills/cv-e-lavori/references/vocabolario-ai.txt
 .claude/skills/cv-e-lavori/SKILL.md
 .env.example
 .gitattributes
@@ -39,9 +43,11 @@ scripts/prepara.py
 scripts/release_check.py
 scripts/verifica_cv.py
 scripts/verifica_pdf.py
+scripts/verifica_testo.py
 templates/aggiornamenti.md
 templates/master.md
 templates/preferenze.md
+templates/progetti.md
 templates/prove.md
 templates/requisiti.csv
 templates/scorecard.md

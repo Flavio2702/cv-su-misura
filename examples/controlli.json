@@ -16,5 +16,17 @@
   ],
   "link_obbligatori": [
     "mailto:ada@example.invalid"
-  ]
+  ],
+  "sezioni": [
+    "Profilo",
+    "Esperienze",
+    "Formazione",
+    "Lingue"
+  ],
+  "contatti_in_alto": [
+    "ada@example.invalid"
+  ],
+  "quota_contatti": 0.25,
+  "max_mb": 2.5,
+  "un_solo_font": true
 }

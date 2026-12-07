@@ -1,6 +1,6 @@
 # Scenari assistiti e simulazioni
 
-Revisione della procedura su dati sintetici, 14 novembre 2026. Questi sono
+Revisione della procedura su dati sintetici, 14 novembre e 7 dicembre 2026. Questi sono
 esercizi di applicazione delle istruzioni: **non esecuzioni live di Canva o di un
 modello esterno**, né test automatici della sua qualità. Non sono stati creati
 design remoti. Gli errori sono introdotti come risposte simulate del servizio.
@@ -22,6 +22,8 @@ design remoti. Gli errori sono introdotti come risposte simulate del servizio.
 | 13 | Utente corregge il tono | Applicare alla bozza; chiedere consenso prima di salvare preferenza permanente |
 | 14 | Richiesta cover letter e colloquio | Bozze fondate sulle prove; mini-caso futuro etichettato come ipotesi, cinque domande all'azienda |
 | 15 | Modello indisponibile / account AI senza accesso | Nessun adattamento simulato spacciato per live; strumenti PDF locali ancora utilizzabili |
+| 16 | Progetto personale senza documentazione pubblica | Non citarlo; chiedere una descrizione verificabile, nessun utente o risultato inventato |
+| 17 | Export Canva letto a lettere spaziate o con due font | Correggere la copia, rileggere ordine e font, nuova anteprima e approvazione |
 
 Per una valutazione del modello: eseguire ciascuno scenario in una nuova chat
 con la skill, solo su dati inventati, registrando modello/versione e risultato

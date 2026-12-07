@@ -8,7 +8,8 @@ live a un modello. PDF, PNG e controlli sono generati davvero dal progetto.
 2. [Master](../examples/master.md): le evidenze disponibili, prima della selezione.
 3. [Mappa requisiti/prove](../examples/requisiti.csv): due dimostrati, uno da verificare.
 4. [CV risultante](CV.md) e [PDF](CV.pdf): stessi fatti, punti selezionati per il ruolo.
-5. [Controlli eseguiti](controlli.json): pagine, copertura lessicale e metadati.
+5. [Controlli eseguiti](controlli.json): stile del testo, pagine, ordine delle sezioni,
+   font, copertura lessicale e metadati.
 
 La proposta porta in alto catalogazione e schede, elimina due punti meno pertinenti
 e mantiene titoli, date e formazione. Non attribuisce il taglio laser, non documentato.

@@ -8,6 +8,7 @@ from PIL import Image
 from genera_cv import genera
 from verifica_pdf import verifica as verifica_pdf
 from verifica_cv import verifica as verifica_cv
+from verifica_testo import controlla as verifica_testo
 
 ROOT = Path(__file__).resolve().parents[1]
 ARTIFACTS = ('CV.md', 'CV.pdf', 'anteprima.png', 'controlli.json', 'README.md')
@@ -27,6 +28,9 @@ def build(destination):
     destination.mkdir(parents=True, exist_ok=False)
     cv = ROOT / 'examples/risposta-sintetica.md'
     (destination / 'CV.md').write_bytes(cv.read_bytes())
+    errori_testo, avvisi_testo = verifica_testo(cv.read_text(encoding='utf-8'))
+    if errori_testo or avvisi_testo:
+        raise ValueError('Controllo del testo demo non superato')
     genera(cv, destination / 'CV.pdf')
     with tempfile.TemporaryDirectory() as tmp:
         rendering = Path(tmp) / 'render'
@@ -40,6 +44,7 @@ def build(destination):
         raise ValueError('Controlli demo non superati')
     stable = {key: checks[key] for key in ('pagine', 'requisiti', 'must_dimostrati', 'coperti', 'in_alto', 'errori', 'esito', 'limite')}
     stable.update(metadati=pdf['metadati'], xmp_presente=pdf['xmp_presente'], allegati=pdf['allegati'],
+                  controllo_testo='Superato, nessun avviso',
                   ai='Risposta sintetica predisposta; nessuna chiamata live',
                   secondo_lettore='Opzionale; esito effettivo nel log di esecuzione',
                   controllo_visivo='Richiede revisione umana; vedere docs/VERIFICHE.md')
@@ -54,7 +59,8 @@ live a un modello. PDF, PNG e controlli sono generati davvero dal progetto.
 2. [Master](../examples/master.md): le evidenze disponibili, prima della selezione.
 3. [Mappa requisiti/prove](../examples/requisiti.csv): due dimostrati, uno da verificare.
 4. [CV risultante](CV.md) e [PDF](CV.pdf): stessi fatti, punti selezionati per il ruolo.
-5. [Controlli eseguiti](controlli.json): pagine, copertura lessicale e metadati.
+5. [Controlli eseguiti](controlli.json): stile del testo, pagine, ordine delle sezioni,
+   font, copertura lessicale e metadati.
 
 La proposta porta in alto catalogazione e schede, elimina due punti meno pertinenti
 e mantiene titoli, date e formazione. Non attribuisce il taglio laser, non documentato.

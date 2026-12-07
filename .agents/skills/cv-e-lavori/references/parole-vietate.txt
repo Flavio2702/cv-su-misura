@@ -1,0 +1,86 @@
+# Parole e formule vietate nei CV e nelle cover letter.
+# Una per riga, senza distinzione tra maiuscole e minuscole. Le righe con # sono commenti.
+# Usate da verifica_testo.py: se una compare, il controllo fallisce. Lista modificabile.
+# Fonti e motivazioni in scrittura.md.
+
+# Italiano: autoritratti e aggettivi vuoti
+appassionato
+appassionata
+dinamico
+dinamica
+proattivo
+proattiva
+orientato ai risultati
+orientata ai risultati
+orientamento al risultato
+a 360 gradi
+comprovata esperienza
+forte motivazione
+spiccate capacità
+spiccata capacità
+ottime capacità
+eccellenti capacità
+capacità di problem solving
+problem solving
+team player
+mettersi in gioco
+mi metto in gioco
+fuori dagli schemi
+pensiero laterale
+attitudine positiva
+predisposizione al lavoro in team
+
+# Italiano: parole gonfiate
+sinergia
+sinergie
+valore aggiunto
+sfruttare
+sfruttando
+cruciale
+fondamentale
+imprescindibile
+rivoluzionario
+all'avanguardia
+a tutto tondo
+testimonianza di
+non solo
+più che mai
+nel panorama
+ecosistema dinamico
+
+# Italiano: formule da burocrazia. Non sono segnali dell'AI: per Wikipedia «in order to»
+# è anzi tipico della scrittura umana. Restano vietate perché allungano senza dire un fatto.
+responsabile di
+mi occupo di
+attività di gestione
+in un'ottica di
+al fine di
+
+# Inglese
+passionate
+results-driven
+results-oriented
+detail-oriented
+self-starter
+go-getter
+dynamic
+leverage
+leveraged
+leveraging
+spearheaded
+synergy
+synergies
+delve
+proven track record
+track record of
+think outside the box
+team player
+hard-working
+not only
+cutting-edge
+game-changer
+testament to
+seamless
+robust
+pivotal
+responsible for

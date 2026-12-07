@@ -11,7 +11,7 @@ def prepara(root=ROOT):
     created = 0
     mapping = {'master-it.md': 'templates/master.md', 'master-en.md': 'templates/master.md',
                **{name: 'templates/' + name for name in
-                  ('prove.md', 'aggiornamenti.md', 'preferenze.md', 'scorecard.md', 'tracker.csv')},
+                  ('prove.md', 'progetti.md', 'aggiornamenti.md', 'preferenze.md', 'scorecard.md', 'tracker.csv')},
                'controlli.json': 'config/controlli.example.json',
                'canva.json': 'config/canva.example.json'}
     for name, source in mapping.items():

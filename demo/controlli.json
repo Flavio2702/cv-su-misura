@@ -20,6 +20,7 @@
   },
   "xmp_presente": false,
   "allegati": 0,
+  "controllo_testo": "Superato, nessun avviso",
   "ai": "Risposta sintetica predisposta; nessuna chiamata live",
   "secondo_lettore": "Opzionale; esito effettivo nel log di esecuzione",
   "controllo_visivo": "Richiede revisione umana; vedere docs/VERIFICHE.md"

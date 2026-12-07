@@ -19,6 +19,9 @@ da precedenti candidature o altri account.
    di lettura. Non aggiungere blocchi in fondo ai livelli se altera la lettura del
    PDF; preferisci blocchi esistenti. Se serve ristrutturare, controlla nuovamente
    ordine e secondo lettore. Non modificare il template originale.
+   Un link può valere per l'intero blocco: per più link cliccabili usa blocchi
+   separati. Dopo aver aggiunto blocchi, riporta i livelli nell'ordine di lettura.
+   Un blocco nuovo può avere un font diverso: confronta i font restituiti.
 5. Rileggi altezze e coordinate restituite dopo ogni modifica. Per ogni colonna:
    corpo sotto il titolo, blocco successivo sotto il precedente più spaziatura;
    controlla top + altezza entro altezza pagina meno margine basso. Nessun ID,
@@ -36,8 +39,16 @@ da precedenti candidature o altri account.
    Canva e ripeti anteprima/approvazione, non soltanto il PDF scaricato.
 9. Consegna il link della copia e il PDF verificato. Nessuna candidatura viene inviata.
 
+Lettere spaziate: se `verifica_cv.py` le segnala, cerca blocchi con spaziatura dei
+caratteri o ridimensionati trascinandoli, con corpo non intero. Cambiare la
+dimensione può non bastare: sulla copia ricrea il blocco, riapplica lo stile,
+elimina il vecchio, ripristina l'ordine e ripeti anteprima ed esportazione.
+Le miniature possono essere in ritardo: fa fede il documento letto dopo la modifica.
+
 Errori: autorizzazione scaduta → chiedi riconnessione o fallback; timeout/esito
 incerto di copia o salvataggio → leggi lo stato prima di ritentare, evita duplicati;
 export fallito → non dichiarare PDF pronto; locator obsoleto → rileggi il documento;
 modello AI assente → non fingere l'adattamento, restano strumenti PDF locali.
-La procedura è revisionata, ma non collaudata live in questa distribuzione.
+Copia, modifica, approvazione ed export sono stati usati dal vivo nel progetto
+privato dell'autore nel dicembre 2026, con Claude Code. Template e dati non sono
+inclusi: la prova non è riproducibile da questa distribuzione.

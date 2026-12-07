@@ -13,10 +13,12 @@ sys.path.insert(0, str(ROOT / 'scripts'))
 import genera_cv
 import verifica_cv
 import verifica_pdf
+import verifica_testo
 import prepara
 import demo
 from PIL import Image
 from pypdf import PdfReader, PdfWriter
+from reportlab.pdfgen.canvas import Canvas
 
 
 class ProjectTests(unittest.TestCase):
@@ -101,7 +103,8 @@ class ProjectTests(unittest.TestCase):
     def test_bad_config(self):
         for data in ([], {'unknown': 1}, {'max_pagine': True}, {'max_pagine': 0},
                      {'quota_alta': 0}, {'quota_alta': 'x'}, {'obbligatori': 'name'},
-                     {'obbligatori': ['']}, {'titoli_esperienze': [1]}):
+                     {'obbligatori': ['']}, {'titoli_esperienze': [1]}, {'sezioni': 'Profilo'},
+                     {'un_solo_font': 1}, {'max_mb': 0}, {'quota_contatti': 2}):
             path = self.folder / 'config.json'
             path.write_text(json.dumps(data), encoding='utf-8')
             with self.subTest(data=data), self.assertRaises(ValueError):
@@ -227,7 +230,7 @@ class ProjectTests(unittest.TestCase):
 
     def test_second_reader_success_and_bad_order(self):
         config = verifica_cv.configurazione(ROOT / 'examples/controlli.json')
-        text = self.cv.read_bytes()
+        text = self.cv.read_bytes().replace(b'## ', b'')  # come il testo di un PDF, senza Markdown
         with patch('verifica_cv.shutil.which', return_value='fake'), patch('verifica_cv.subprocess.run',
                 return_value=subprocess.CompletedProcess('fake', 0, stdout=text)):
             self.assertFalse(verifica_cv.secondo_lettore('unused', config)[0])
@@ -243,7 +246,7 @@ class ProjectTests(unittest.TestCase):
     def test_initializer_is_idempotent(self):
         for name in ('templates', 'config'):
             shutil.copytree(ROOT / name, self.folder / name)
-        self.assertEqual(prepara.prepara(self.folder), 9)
+        self.assertEqual(prepara.prepara(self.folder), 10)
         master = self.folder / 'private/master-it.md'
         master.write_text('my private original', encoding='utf-8')
         self.assertEqual(prepara.prepara(self.folder), 0)
@@ -281,6 +284,90 @@ class ProjectTests(unittest.TestCase):
             picture.putpixel((10, 10), (254, 255, 255))
             picture.save(b)
         self.assertFalse(demo.identici(a, b))
+
+    def test_text_demo_is_clean_and_letter_skips_structure(self):
+        self.assertEqual(verifica_testo.controlla(self.cv.read_text(encoding='utf-8')), ([], []))
+        self.assertEqual(verifica_testo.controlla('Ho catalogato 240 campioni di carta.', lettera=True), ([], []))
+        with self.assertRaises(ValueError):
+            verifica_testo.controlla('  ')
+
+    def test_text_generic_phrases_rejected(self):
+        source = self.cv.read_text(encoding='utf-8')
+        for value in ('Persona dinamica.', 'Catalogo — laboratori.', 'Non solo carta, ma legno.'):
+            with self.subTest(value=value):
+                self.assertTrue(verifica_testo.controlla(source + '\n' + value)[0])
+
+    def test_text_dates(self):
+        source = self.cv.read_text(encoding='utf-8')
+        for value in ('03/2024 - 02/2025', 'mar 2024 - feb 2025', ''):
+            with self.subTest(value=value):
+                self.assertTrue(verifica_testo.controlla(source.replace('2024 - 2025', value))[0])
+        self.assertEqual(verifica_testo.tipo_data('Ruolo | 2024 - oggi'), 'anni')
+        self.assertEqual(verifica_testo.tipo_data('Role | 03/2024 - present'), 'MM/AAAA')
+
+    def test_text_closing_comment(self):
+        for value, expected in (('Riordinato il magazzino, garantendo maggiore efficienza.', True),
+                                ('Filed the samples, ensuring quality.', True),
+                                ('Riordinato il magazzino, migliorando la ricerca da 9 a 3 minuti.', False),
+                                ('Preparato i kit, usando carta riciclata.', False)):
+            with self.subTest(value=value):
+                self.assertEqual(verifica_testo.gerundio_di_commento(value), expected)
+
+    def test_text_triads(self):
+        for value, english, expected in (('Catalogo materiali, preparo schede e seguo laboratori.', False, True),
+                                         ('I file samples, write cards, and run workshops.', True, True),
+                                         ('Uso Excel, Word e Access.', False, False),
+                                         ('Curo il catalogo, con schede e senza fogli sparsi.', False, False)):
+            with self.subTest(value=value):
+                self.assertEqual(bool(verifica_testo.terne(value, english)), expected)
+
+    def test_text_rhythm_and_vocabulary(self):
+        same = ['Preparato le schede descrittive per il catalogo della carta.'] * 6
+        self.assertTrue(verifica_testo.ritmo_uniforme(same))
+        self.assertFalse(verifica_testo.ritmo_uniforme(same[:3] + ['Riordinato il magazzino.'] * 3))
+        self.assertFalse(verifica_testo.controlla('Un panorama di carta.', lettera=True)[1])
+        self.assertTrue(verifica_testo.controlla('Un panorama vibrante di carta.', lettera=True)[1])
+
+    def test_sections_and_contacts_on_top(self):
+        config = verifica_cv.configurazione(ROOT / 'examples/controlli.json')
+        self.assertTrue(verifica_cv.sezioni_in_ordine('PROFILO\nx\nESPERIENZE\ny', ['Profilo', 'Esperienze']))
+        self.assertFalse(verifica_cv.sezioni_in_ordine('ESPERIENZE\nx\nPROFILO\ny', ['Profilo', 'Esperienze']))
+        config['sezioni'] = []
+        text = self.cv.read_text(encoding='utf-8')
+        self.assertFalse(self.check_text(text, config)['errori'])
+        contact = '[ada@example.invalid](mailto:ada@example.invalid)'
+        self.assertTrue(self.check_text(text.replace(contact, '') + contact, config)['errori'])
+
+    def test_general_cv_weight_and_old_config(self):
+        pdf = self.folder / 'cv.pdf'
+        genera_cv.genera(self.cv, pdf)
+        config = self.folder / 'old.json'
+        config.write_text(json.dumps({'max_pagine': 1, 'obbligatori': ['Ada Campione']}), encoding='utf-8')
+        with patch('verifica_cv.shutil.which', return_value=None):
+            result = verifica_cv.verifica(pdf, None, self.master, config)
+            self.assertEqual((result['errori'], result['requisiti']), ([], 0))
+            self.assertTrue(any('Requisiti non forniti' in x for x in result['avvisi']))
+            config.write_text(json.dumps({'max_mb': 0.001}), encoding='utf-8')
+            result = verifica_cv.verifica(pdf, None, self.master, config)
+        self.assertTrue(any('peso' in x for x in result['avvisi']))
+
+    def test_fonts_and_spaced_letters_in_real_pdf(self):
+        config = self.folder / 'config.json'
+        config.write_text(json.dumps({'un_solo_font': True}), encoding='utf-8')
+        results = {}
+        for name in ('clean', 'bad'):
+            pdf = self.folder / (name + '.pdf')
+            canvas = Canvas(str(pdf))
+            canvas.setFont('Helvetica-Bold', 12)
+            canvas.drawString(50, 700, 'Ada Campione')
+            canvas.setFont('Helvetica' if name == 'clean' else 'Times-Roman', 12)
+            canvas.drawString(50, 680, 'Catalogazione di materiali' if name == 'clean' else 'c a t a l o g o')
+            canvas.save()
+            with patch('verifica_cv.shutil.which', return_value=None):
+                results[name] = ' '.join(verifica_cv.verifica(pdf, None, self.master, config)['avvisi'])
+        for warning in ('Più famiglie di font', 'Lettere spaziate'):
+            self.assertNotIn(warning, results['clean'])
+            self.assertIn(warning, results['bad'])
 
 
 if __name__ == '__main__':

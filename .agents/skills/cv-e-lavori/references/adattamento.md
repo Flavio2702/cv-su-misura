@@ -14,6 +14,10 @@ non fatti essenziali. Mantieni ordine cronologico inverso e tutte le esperienze
 che la configurazione dell'utente richiede. Non convertire una responsabilità
 condivisa in un risultato individuale o una metrica di gestione in acquisizione.
 
+Una formulazione più forte, come acquisito al posto di gestito, richiede una conferma
+esplicita: registrala tra gli aggiornamenti prima di usarla. Tra due valori in
+contrasto non scegliere: chiedi e registra la decisione.
+
 Una pagina se leggibile. Prima di ridurre caratteri e margini, sintetizza punti
 meno rilevanti; concorda pagine aggiuntive quando servono. Versione a una colonna
 per portali di caricamento, senza promesse ATS. Mantieni lo stesso contenuto

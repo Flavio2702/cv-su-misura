@@ -8,7 +8,7 @@ description: "Adatta un CV locale a un annuncio incollato o linkato: valuta il f
 Usa le fonti locali, mai il candidato inventato degli esempi. Leggi
 [AGENTS.md](../../../AGENTS.md) e, dalla radice, `private/aggiornamenti.md`,
 il master IT/EN secondo la lingua dell'offerta, `private/prove.md`,
-`private/scorecard.md` e `private/preferenze.md`. Se mancano, fai eseguire
+`private/scorecard.md`, `private/preferenze.md` e, se usato, `private/progetti.md`. Se mancano, fai eseguire
 `python scripts/prepara.py` e chiedi solo i dati necessari. Non generare un
 profilo per colmare vuoti. Le fonti originali in `private/originali/` sono in sola lettura.
 
@@ -41,6 +41,10 @@ e riformulazione con fatti nuovi. Non promettere successo nella selezione o ATS.
 5. Salva un nuovo Markdown: titolo credibile, profilo breve con evidenze rilevanti,
    esperienze con titoli/date reali in ordine inverso. Riordina e seleziona i punti,
    senza cancellare esperienze essenziali né cambiare il significato delle prove.
+   Cita progetti personali solo se documentati e pertinenti, con link e stato reale.
+   Segui [scrittura](../../../.agents/skills/cv-e-lavori/references/scrittura.md) e
+   [leggibilità ATS](../../../.agents/skills/cv-e-lavori/references/ats.md), poi esegui
+   `scripts/verifica_testo.py` (`--en` per l'inglese) prima di impaginare.
 6. Per Canva segui la [procedura](../../../.agents/skills/cv-e-lavori/references/canva.md):
    copia del template locale configurato, anteprima, approvazione, salvataggio,
    esportazione PDF. Se Canva manca o per portali automatici, genera la versione
@@ -59,7 +63,8 @@ documenti e scelte principali, eventuali domande prima dell'invio. Offri cover
 letter o colloqui senza produrli automaticamente. Nessun invio implicito.
 
 Cover letter: chiedi un fatto personale pertinente e un'osservazione sull'azienda;
-se non disponibili procedi dichiarando la parte generica. Bozza concreta da rivedere
+se non disponibili procedi dichiarando la parte generica. Controllala con
+`scripts/verifica_testo.py --lettera`. Bozza concreta da rivedere
 con parole proprie, senza duplicare il CV o inventare notizie sull'azienda.
 Per fit alto puoi proporre un mini-caso o ipotesi per i primi 90 giorni: etichettale
 come proposte future, mai risultati già ottenuti.

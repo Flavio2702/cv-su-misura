@@ -1,0 +1,62 @@
+# Vocabolario tipico dei modelli linguistici.
+# Una parola da sola può essere un caso: verifica_testo.py avvisa quando nel testo
+# ne compaiono almeno 2 diverse. Non blocca: il testo va riletto, non ripulito a caso.
+# Le parole già in parole-vietate.txt (es. leverage, pivotal, robust, delve) non sono ripetute qui.
+#
+# Fonte per l'inglese: Wikipedia, «Signs of AI writing», sezione 3.1 «High density of AI
+# vocabulary words», liste per periodo (letta il 4 dicembre 2026). La guida avverte che una o
+# due parole possono essere un caso e che i periodi non sono confini netti.
+# L'italiano è una nostra traduzione dei calchi più frequenti: non viene dalla guida.
+# Le liste inglesi sono una selezione da quella pagina, CC BY-SA 4.0: vedi THIRD_PARTY_NOTICES.md.
+
+# Inglese, 2023 - metà 2024
+additionally
+boasts
+bolstered
+crucial
+emphasizing
+enduring
+garner
+intricate
+intricacies
+interplay
+landscape
+meticulous
+meticulously
+underscore
+underscores
+tapestry
+valuable
+vibrant
+
+# Inglese, metà 2024 - metà 2025
+align with
+enhance
+enhancing
+fostering
+highlighting
+showcasing
+
+# Inglese, dalla metà del 2026
+multifaceted
+dependable
+prioritize
+quietly
+steady
+
+# Italiano (traduzione nostra)
+sottolineare
+sottolinea
+evidenziare
+evidenzia
+mettere in luce
+valorizzare
+potenziare
+panorama
+intricato
+meticoloso
+meticolosamente
+vibrante
+sfaccettato
+prezioso
+preziosa
